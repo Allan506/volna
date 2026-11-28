@@ -384,7 +384,12 @@
 
   async function handle(method, rawPath, body) {
     const url = new URL(rawPath, 'https://volna.local');
-    const seg = url.pathname.split('/').filter(Boolean).slice(2);
+    // El sitio puede servirse desde un subdirectorio (p. ej. /volna/ en Pages),
+    // así que la API se localiza por su marca y no por posición en la ruta.
+    const marker = '/api/v1';
+    const at = url.pathname.indexOf(marker);
+    const rest = at === -1 ? url.pathname : url.pathname.slice(at + marker.length);
+    const seg = rest.split('/').filter(Boolean);
     const q = url.searchParams;
     const s = await readState();
     const m = method.toUpperCase();

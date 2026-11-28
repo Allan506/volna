@@ -4,7 +4,7 @@
    /api/v1/... se atiende aquí, con respuestas JSON reales (visibles en
    la pestaña Red del navegador). El resto se sirve de la red.
    ========================================================================== */
-importScripts('./js/store.js?v=1');
+importScripts('./js/store.js?v=2');
 
 const API_MARK = '/api/v1/';
 
