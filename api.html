@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API de Volna — documentación</title>
+<meta name="description" content="Referencia de la API REST de Volna: endpoints, ejemplos y modelo de datos.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/docs.css?v=2">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" alt="" width="32" height="32">
+      <span class="brand__name">Volna</span>
+    </a>
+    <div class="topbar__actions">
+      <a class="btn btn--ghost btn--sm" href="index.html">Abrir la red social</a>
+      <button class="icon-btn" type="button" id="themeToggle" aria-label="Cambiar tema">
+        <svg class="icon icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="layout" style="grid-template-columns:minmax(0,1fr)">
+  <main class="content">
+
+    <section class="doc-hero">
+      <h1>API de Volna</h1>
+      <p>API REST de la demo. No requiere autenticación ni claves: el servidor vive en tu navegador
+         (Service Worker + IndexedDB), así que todo lo que escribas se queda en este dispositivo.</p>
+      <div class="chips">
+        <span class="chip">Base: <code style="background:none;color:#fff">/api/v1</code></span>
+        <span class="chip">JSON · UTF-8</span>
+        <span class="chip">Sin claves</span>
+        <span class="chip" id="engineChip">motor: …</span>
+      </div>
+    </section>
+
+    <div class="doc-grid">
+      <nav class="doc-toc">
+        <div class="group">Empezar</div>
+        <a href="#intro">Cómo funciona</a>
+        <a href="#convenciones">Convenciones</a>
+        <div class="group">Sesión</div>
+        <a href="#me">GET /me</a>
+        <a href="#reset">POST /reset</a>
+        <div class="group">Personas</div>
+        <a href="#users">GET /users</a>
+        <a href="#user">GET /users/:id</a>
+        <a href="#friends">GET /users/:id/friends</a>
+        <a href="#friendship">POST /users/:id/friendship</a>
+        <div class="group">Contenido</div>
+        <a href="#feed">GET /feed</a>
+        <a href="#create-post">POST /posts</a>
+        <a href="#like">POST /posts/:id/like</a>
+        <a href="#comments">GET · POST /posts/:id/comments</a>
+        <div class="group">Mensajería</div>
+        <a href="#chats">GET /chats</a>
+        <a href="#chat">GET /chats/:id</a>
+        <a href="#send">POST /chats/:id/messages</a>
+        <div class="group">Comunidades</div>
+        <a href="#groups">GET /groups</a>
+        <a href="#membership">POST /groups/:id/membership</a>
+        <div class="group">Otros</div>
+        <a href="#notifications">GET /notifications</a>
+        <a href="#photos">GET /photos</a>
+        <a href="#search">GET /search</a>
+        <div class="group">Modelo</div>
+        <a href="#objects">Objetos</a>
+      </nav>
+
+      <div class="doc-body">
+
+        <section class="card card--pad" id="intro">
+          <h2 class="section-title" style="font-size:16px">Cómo funciona</h2>
+          <p style="font-size:13.5px;color:var(--text-soft)">
+            El sitio es estático (GitHub Pages), pero incluye un <strong>Service Worker</strong> que intercepta
+            cualquier petición a <code>/api/v1/…</code> y responde JSON con la lógica del backend. Los datos se
+            guardan en <strong>IndexedDB</strong>, de modo que sobreviven a recargas.
+          </p>
+          <div class="callout">
+            Abre las herramientas de desarrollo → pestaña <em>Red</em> y navega por la app: verás peticiones
+            reales a <code>/api/v1/feed</code>, <code>/api/v1/posts/…</code>, etc., con su código de estado y
+            su cabecera <code>X-Volna-Engine: service-worker</code>.
+          </div>
+          <p style="font-size:13.5px;color:var(--text-soft)">
+            Si el navegador no soporta Service Workers (o abres el archivo con <code>file://</code>), el mismo
+            backend se ejecuta en el hilo principal y la API sigue respondiendo, con la cabecera
+            <code>X-Volna-Engine: local</code>. Las rutas y los cuerpos son idénticos.
+          </p>
+        </section>
+
+        <section class="card card--pad" id="convenciones">
+          <h2 class="section-title" style="font-size:16px">Convenciones</h2>
+          <table>
+            <thead><tr><th>Elemento</th><th>Detalle</th></tr></thead>
+            <tbody>
+              <tr><td>URL base</td><td><code>/api/v1</code> (relativa al sitio)</td></tr>
+              <tr><td>Formato</td><td>JSON en petición y respuesta</td></tr>
+              <tr><td>Sesión</td><td>Fija en el usuario demo <code>u1</code>; no hay registro ni login</td></tr>
+              <tr><td>Códigos</td><td><code>200</code> ok · <code>201</code> creado · <code>204</code> sin contenido · <code>403</code> prohibido · <code>404</code> sin recurso · <code>422</code> validación</td></tr>
+              <tr><td>Errores</td><td><code>{ "error": "mensaje" }</code></td></tr>
+              <tr><td>Latencia</td><td>~90 ms simulados por el Service Worker</td></tr>
+            </tbody>
+          </table>
+          <pre><span class="c">// Ejemplo mínimo desde la consola del navegador</span>
+<span class="k">const</span> feed = <span class="k">await</span> fetch(<span class="s">'/api/v1/feed?count=3'</span>).then(r =&gt; r.json());
+console.table(feed.items.map(p =&gt; ({ id: p.id, autor: p.authorId, likes: p.likeCount })));</pre>
+        </section>
+
+        <section class="card card--pad">
+          <h2 class="section-title" style="font-size:16px" id="sesion">Sesión</h2>
+
+          <div class="endpoint" id="me">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/me</span></div>
+            <p>Devuelve el usuario de la sesión demo y sus contadores (amigos, publicaciones, fotos, comunidades, no leídos).</p>
+            <pre>{
+  <span class="k">"user"</span>: { <span class="k">"id"</span>: <span class="s">"u1"</span>, <span class="k">"first"</span>: <span class="s">"Alejandro"</span>, <span class="k">"last"</span>: <span class="s">"Ruiz"</span>, <span class="k">"city"</span>: <span class="s">"Madrid"</span>, … },
+  <span class="k">"counts"</span>: { <span class="k">"friends"</span>: 8, <span class="k">"posts"</span>: 1, <span class="k">"photos"</span>: 3, <span class="k">"groups"</span>: 3,
+              <span class="k">"unreadMessages"</span>: 3, <span class="k">"unreadNotifications"</span>: 3 }
+}</pre>
+          </div>
+
+          <div class="endpoint" id="reset">
+            <div class="endpoint__line"><span class="method method--post">POST</span><span class="path">/api/v1/reset</span></div>
+            <p>Restaura los datos de ejemplo. También disponible en el menú lateral de la app («Reiniciar datos de demo»).</p>
+            <pre>{ <span class="k">"ok"</span>: <span class="k">true</span> }</pre>
+          </div>
+        </section>
+
+        <section class="card card--pad">
+          <h2 class="section-title" style="font-size:16px" id="personas">Personas</h2>
+
+          <div class="endpoint" id="users">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/users?q=</span></div>
+            <p>Lista todos los usuarios menos el de la sesión. <code>q</code> filtra por nombre o ciudad.</p>
+            <pre>{ <span class="k">"count"</span>: 13, <span class="k">"items"</span>: [ { <span class="k">"id"</span>: <span class="s">"u2"</span>, <span class="k">"first"</span>: <span class="s">"Iván"</span>, <span class="k">"isFriend"</span>: <span class="k">true</span>, … } ] }</pre>
+          </div>
+
+          <div class="endpoint" id="user">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/users/:id</span></div>
+            <p>Perfil completo, con <code>isMe</code>, <code>isFriend</code> y la lista <code>mutual</code> de amigos en común.</p>
+            <pre>{ <span class="k">"user"</span>: { … }, <span class="k">"isMe"</span>: <span class="k">false</span>, <span class="k">"isFriend"</span>: <span class="k">true</span>, <span class="k">"mutual"</span>: [ … ] }</pre>
+          </div>
+
+          <div class="endpoint" id="friends">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/users/:id/friends</span></div>
+            <p>Amigos del usuario indicado, con estado <code>online</code> y última conexión.</p>
+          </div>
+
+          <div class="endpoint" id="friendship">
+            <div class="endpoint__line"><span class="method method--post">POST</span><span class="path">/api/v1/users/:id/friendship</span></div>
+            <p>Añade a la persona como amiga. Usa <code>DELETE</code> sobre la misma ruta para deshacerlo.</p>
+            <pre>{ <span class="k">"id"</span>: <span class="s">"u8"</span>, <span class="k">"isFriend"</span>: <span class="k">true</span>, <span class="k">"friends"</span>: [ <span class="s">"u2"</span>, <span class="s">"u3"</span>, … ] }</pre>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/users/:id/posts</span></div>
+            <p>Publicaciones del muro de ese usuario, ordenadas de más reciente a más antigua.</p>
+          </div>
+        </section>
+
+        <section class="card card--pad">
+          <h2 class="section-title" style="font-size:16px" id="contenido">Contenido</h2>
+
+          <div class="endpoint" id="feed">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/feed?count=20&amp;offset=0&amp;groupId=</span></div>
+            <p>Muro global. Admite paginación y filtro por comunidad.</p>
+            <pre>{
+  <span class="k">"total"</span>: 14, <span class="k">"offset"</span>: 0, <span class="k">"count"</span>: 14,
+  <span class="k">"items"</span>: [ { <span class="k">"id"</span>: <span class="s">"p1"</span>, <span class="k">"authorId"</span>: <span class="s">"u2"</span>, <span class="k">"text"</span>: <span class="s">"Anoche en el puerto…"</span>,
+               <span class="k">"likes"</span>: [<span class="s">"u1"</span>, …], <span class="k">"likeCount"</span>: 6, <span class="k">"commentCount"</span>: 2, <span class="k">"liked"</span>: <span class="k">true</span> } ]
+}</pre>
+          </div>
+
+          <div class="endpoint" id="create-post">
+            <div class="endpoint__line"><span class="method method--post">POST</span><span class="path">/api/v1/posts</span></div>
+            <p>Crea una publicación en tu muro o en una comunidad. Cuerpo: <code>{ "text": "…", "groupId": null }</code>.</p>
+            <pre><span class="k">await</span> fetch(<span class="s">'/api/v1/posts'</span>, {
+  method: <span class="s">'POST'</span>,
+  headers: { <span class="s">'Content-Type'</span>: <span class="s">'application/json'</span> },
+  body: JSON.stringify({ text: <span class="s">'Hola desde la API'</span>, groupId: <span class="s">'g2'</span> })
+}).then(r =&gt; r.json());</pre>
+            <p style="font-size:12.5px">Responde <code>201</code> con <code>{ "post": { … } }</code>. Límite: 2000 caracteres.</p>
+          </div>
+
+          <div class="endpoint" id="like">
+            <div class="endpoint__line"><span class="method method--post">POST</span><span class="path">/api/v1/posts/:id/like</span>
+              <span class="method method--delete">DELETE</span><span class="path">/api/v1/posts/:id/like</span></div>
+            <p>Marca o quita el «me gusta». Idempotente.</p>
+            <pre>{ <span class="k">"id"</span>: <span class="s">"p1"</span>, <span class="k">"liked"</span>: <span class="k">true</span>, <span class="k">"likeCount"</span>: 7 }</pre>
+          </div>
+
+          <div class="endpoint" id="comments">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/posts/:id/comments</span>
+              <span class="method method--post">POST</span><span class="path">/api/v1/posts/:id/comments</span></div>
+            <p>Lista o crea comentarios. Cuerpo del POST: <code>{ "text": "…" }</code>.</p>
+            <pre>{ <span class="k">"comment"</span>: { <span class="k">"id"</span>: <span class="s">"c9x1"</span>, <span class="k">"authorId"</span>: <span class="s">"u1"</span>, <span class="k">"text"</span>: <span class="s">"Buenísimo"</span>, <span class="k">"ts"</span>: 1730000000000 },
+  <span class="k">"commentCount"</span>: 3 }</pre>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint__line"><span class="method method--delete">DELETE</span><span class="path">/api/v1/posts/:id</span></div>
+            <p>Borra una publicación propia. Responde <code>204</code>; si no es tuya, <code>403</code>.</p>
+          </div>
+        </section>
+
+        <section class="card card--pad">
+          <h2 class="section-title" style="font-size:16px" id="mensajeria">Mensajería</h2>
+
+          <div class="endpoint" id="chats">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/chats</span></div>
+            <p>Conversaciones con vista previa, última marca de tiempo y contador de no leídos.</p>
+            <pre>{ <span class="k">"count"</span>: 5, <span class="k">"items"</span>: [ { <span class="k">"id"</span>: <span class="s">"ch1"</span>, <span class="k">"userId"</span>: <span class="s">"u3"</span>, <span class="k">"unread"</span>: 2, <span class="k">"preview"</span>: <span class="s">"Te paso la versión…"</span> } ] }</pre>
+          </div>
+
+          <div class="endpoint" id="chat">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/chats/:id</span></div>
+            <p>Historial completo y marca la conversación como leída.</p>
+          </div>
+
+          <div class="endpoint" id="send">
+            <div class="endpoint__line"><span class="method method--post">POST</span><span class="path">/api/v1/chats/:id/messages</span></div>
+            <p>Envía un mensaje. La otra persona responde automáticamente a los pocos segundos (así la demo se siente viva).</p>
+            <pre>{ <span class="k">"message"</span>: { <span class="k">"id"</span>: <span class="s">"m9x1"</span>, <span class="k">"from"</span>: <span class="s">"me"</span>, <span class="k">"text"</span>: <span class="s">"Hola"</span>, <span class="k">"ts"</span>: 1730000000000 } }</pre>
+          </div>
+        </section>
+
+        <section class="card card--pad">
+          <h2 class="section-title" style="font-size:16px" id="comunidades">Comunidades</h2>
+
+          <div class="endpoint" id="groups">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/groups?q=</span></div>
+            <p>Listado de comunidades con <code>joined</code> según tu membresía.</p>
+          </div>
+
+          <div class="endpoint">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/groups/:id</span></div>
+            <p>Detalle de una comunidad.</p>
+          </div>
+
+          <div class="endpoint" id="membership">
+            <div class="endpoint__line"><span class="method method--post">POST</span><span class="path">/api/v1/groups/:id/membership</span>
+              <span class="method method--delete">DELETE</span><span class="path">/api/v1/groups/:id/membership</span></div>
+            <p>Unirse o salir. Devuelve el estado y el nuevo total de miembros.</p>
+            <pre>{ <span class="k">"id"</span>: <span class="s">"g4"</span>, <span class="k">"joined"</span>: <span class="k">true</span>, <span class="k">"members"</span>: 33151 }</pre>
+          </div>
+        </section>
+
+        <section class="card card--pad">
+          <h2 class="section-title" style="font-size:16px" id="otros">Otros recursos</h2>
+
+          <div class="endpoint" id="notifications">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/notifications</span>
+              <span class="method method--post">POST</span><span class="path">/api/v1/notifications/read</span></div>
+            <p>Lista de avisos (me gusta, comentarios, mensajes, seguidores) y marcado de todos como leídos.</p>
+          </div>
+
+          <div class="endpoint" id="photos">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/photos?ownerId=</span></div>
+            <p>Galería. Las «fotos» son degradados generados: la demo no incluye imágenes de terceros.</p>
+          </div>
+
+          <div class="endpoint" id="search">
+            <div class="endpoint__line"><span class="method method--get">GET</span><span class="path">/api/v1/search?q=</span></div>
+            <p>Búsqueda global que devuelve tres colecciones: <code>users</code>, <code>posts</code> y <code>groups</code>.</p>
+          </div>
+        </section>
+
+        <section class="card card--pad" id="objects">
+          <h2 class="section-title" style="font-size:16px">Modelo de datos</h2>
+          <table>
+            <thead><tr><th>Objeto</th><th>Campos</th></tr></thead>
+            <tbody>
+              <tr><td><code>user</code></td><td><code>id, first, last, city, country, status, work, education, birthday, online, lastSeen, color[2], friends[]</code></td></tr>
+              <tr><td><code>post</code></td><td><code>id, authorId, groupId, ts, text, media{cls,label}, likes[], reposts, comments[], likeCount, commentCount, liked</code></td></tr>
+              <tr><td><code>comment</code></td><td><code>id, authorId, text, ts</code></td></tr>
+              <tr><td><code>chat</code></td><td><code>id, userId, unread, preview, lastTs, lastFrom</code></td></tr>
+              <tr><td><code>message</code></td><td><code>id, from (uX | "me"), text, ts</code></td></tr>
+              <tr><td><code>group</code></td><td><code>id, name, members, topic, desc, avatar, joined</code></td></tr>
+              <tr><td><code>notification</code></td><td><code>id, type (like|comment|msg|friend), actorId, postId, text, ts, read</code></td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top:16px">
+            Todos los datos son ficticios. Volna es un proyecto de demostración técnica y no está
+            afiliado a VK ni a ninguna otra red social; no reproduce su código, su marca ni sus imágenes.
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  const key = 'volna:theme';
+  const saved = localStorage.getItem(key);
+  document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem(key, next);
+  });
+
+  const chip = document.getElementById('engineChip');
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register(new URL('sw.js', document.baseURI), { scope: './' })
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => { chip.textContent = 'motor: service worker'; })
+      .catch(() => { chip.textContent = 'motor: local'; });
+  } else {
+    chip.textContent = 'motor: local';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volna — red social de demostración</title>
+<meta name="description" content="Volna: red social de demostración con feed, muros, amigos, mensajería y grupos. Sin registro, con API REST propia.">
+<meta name="theme-color" content="#0077ff">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=4">
+</head>
+<body>
+<a class="skip-link" href="#view">Saltar al contenido</a>
+
+<div class="demo-flag" id="demoFlag">
+  <span><strong>Demo</strong> · proyecto no oficial, sin registro. Los datos son ficticios y se guardan en tu navegador.</span>
+  <button class="demo-flag__close" type="button" aria-label="Cerrar aviso">×</button>
+</div>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="#/feed" aria-label="Volna, inicio">
+      <img src="assets/logo.svg" alt="" width="32" height="32">
+      <span class="brand__name">Volna</span>
+    </a>
+
+    <form class="search" role="search" id="searchForm">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+      <input type="search" id="searchInput" placeholder="Buscar personas, publicaciones, comunidades" aria-label="Buscar" autocomplete="off">
+    </form>
+
+    <div class="topbar__actions">
+      <button class="icon-btn" type="button" id="themeToggle" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg class="icon icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.9A9 9 0 1 1 11.1 3a7 7 0 0 0 9.9 9.9Z"></path></svg>
+      </button>
+      <a class="icon-btn" href="#/notifications" aria-label="Notificaciones" title="Notificaciones">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+        <span class="badge" id="notifBadge" hidden></span>
+      </a>
+      <a class="avatar-link" href="#/me" id="meLink" aria-label="Mi perfil">
+        <span class="avatar avatar--32" id="meAvatar"></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" aria-label="Principal">
+      <a class="nav__item" href="#/me" data-nav="me"><span class="nav__icon" data-icon="user"></span>Mi página</a>
+      <a class="nav__item" href="#/feed" data-nav="feed"><span class="nav__icon" data-icon="news"></span>Noticias</a>
+      <a class="nav__item" href="#/im" data-nav="im"><span class="nav__icon" data-icon="message"></span>Mensajes<span class="pill" id="msgPill" hidden></span></a>
+      <a class="nav__item" href="#/friends" data-nav="friends"><span class="nav__icon" data-icon="users"></span>Amigos</a>
+      <a class="nav__item" href="#/groups" data-nav="groups"><span class="nav__icon" data-icon="groups"></span>Comunidades</a>
+      <a class="nav__item" href="#/photos" data-nav="photos"><span class="nav__icon" data-icon="image"></span>Fotos</a>
+      <a class="nav__item" href="#/notifications" data-nav="notifications"><span class="nav__icon" data-icon="bell"></span>Notificaciones</a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <a class="sidebar__link" href="api.html">Documentación de la API</a>
+      <button class="sidebar__link" type="button" id="resetDemo">Reiniciar datos de demo</button>
+      <p class="sidebar__note">Volna es una demo técnica sin registro. No está afiliada a VK ni a ninguna otra red social.</p>
+    </div>
+  </aside>
+
+  <main class="content" id="view" tabindex="-1" aria-live="polite"></main>
+
+  <aside class="rail" id="rail"></aside>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox__close" type="button" aria-label="Cerrar">×</button>
+  <figure class="lightbox__figure">
+    <div class="lightbox__media" id="lightboxMedia"></div>
+    <figcaption id="lightboxCaption"></figcaption>
+  </figure>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="js/store.js?v=1"></script>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
